@@ -1,0 +1,75 @@
+{
+  "name": "cf-worker-security-kit",
+  "version": "0.0.0",
+  "description": "Zero-dependency WebCrypto JWT, webhook, HMAC token, streaming body-limit, CORS, rate-limit, Turnstile, and session-lease primitives for Cloudflare Workers and WinterCG runtimes.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "author": "Andrew Jerry",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrewjerry/cf-worker-security-kit.git"
+  },
+  "homepage": "https://github.com/andrewjerry/cf-worker-security-kit#readme",
+  "bugs": {
+    "url": "https://github.com/andrewjerry/cf-worker-security-kit/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./jwt": {
+      "types": "./dist/jwt.d.ts",
+      "default": "./dist/jwt.js"
+    },
+    "./webhooks": {
+      "types": "./dist/webhooks.d.ts",
+      "default": "./dist/webhooks.js"
+    },
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "default": "./dist/tokens.js"
+    },
+    "./body-limit": {
+      "types": "./dist/body-limit.d.ts",
+      "default": "./dist/body-limit.js"
+    },
+    "./cors": {
+      "types": "./dist/cors.d.ts",
+      "default": "./dist/cors.js"
+    },
+    "./rate-limit": {
+      "types": "./dist/rate-limit.d.ts",
+      "default": "./dist/rate-limit.js"
+    },
+    "./turnstile": {
+      "types": "./dist/turnstile.d.ts",
+      "default": "./dist/turnstile.js"
+    },
+    "./session-lease": {
+      "types": "./dist/session-lease.d.ts",
+      "default": "./dist/session-lease.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "rm -rf .test-dist && tsc -p tsconfig.test.json && node --test .test-dist/test/*.test.js && rm -rf .test-dist",
+    "quickstart": "node examples/quickstart.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}
