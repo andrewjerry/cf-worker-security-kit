@@ -92,6 +92,17 @@ describe("webhooks", () => {
       }),
       { ok: false, reason: "malformed" },
     );
+
+    // Regression: duplicate t= timestamps must be rejected as malformed.
+    assert.deepEqual(
+      await verifyStripeWebhookSignature({
+        rawBody,
+        signatureHeader: `t=${ts - 600},t=${ts},v1=${sig}`,
+        secret,
+        nowSec: ts,
+      }),
+      { ok: false, reason: "malformed" },
+    );
   });
 
   it("verifies Svix / Resend webhook with whsec_ prefix and rotation", async () => {

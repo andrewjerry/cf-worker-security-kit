@@ -74,6 +74,9 @@ export async function verifyStripeWebhookSignature(
     const val = part.slice(eqIndex + 1).trim();
     if (!val) continue;
     if (key === "t") {
+      if (timestamp !== null) {
+        return { ok: false, reason: "malformed" };
+      }
       const parsed = parseStrictEpochSeconds(val);
       if (parsed === null) {
         return { ok: false, reason: "malformed" };

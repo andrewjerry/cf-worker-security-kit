@@ -67,8 +67,10 @@ describe("rate-limit", () => {
     assert.equal(afterRefill.remaining, 0);
   });
 
-  it("supports external rate limit binding helper", async () => {
-    assert.equal(await checkExternalRateLimit(undefined, "k"), true);
+  it("supports external rate limit binding helper and fails closed by default", async () => {
+    assert.equal(await checkExternalRateLimit(undefined, "k"), false);
+    assert.equal(await checkExternalRateLimit(undefined, "k", { failOpen: true }), true);
     assert.equal(await checkExternalRateLimit({ limit: async () => ({ success: false }) }, "k"), false);
+    assert.equal(await checkExternalRateLimit({ limit: async () => ({ success: true }) }, "k"), true);
   });
 });

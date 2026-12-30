@@ -226,15 +226,22 @@ export interface ExternalRateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 }
 
+export interface CheckExternalRateLimitOptions {
+  /** Allow requests when `limiter` is undefined (default false, fail closed). */
+  readonly failOpen?: boolean;
+}
+
 /**
  * Helper for platform-provided bindings such as Cloudflare Workers Rate Limiting.
+ * Fails closed (`false`) when `limiter` is undefined unless `options.failOpen` is true.
  */
 export async function checkExternalRateLimit(
   limiter: ExternalRateLimiter | undefined,
   key: string,
+  options: CheckExternalRateLimitOptions = {},
 ): Promise<boolean> {
   if (!limiter) {
-    return true;
+    return options.failOpen === true;
   }
   const outcome = await limiter.limit({ key });
   return outcome.success;

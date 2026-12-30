@@ -52,7 +52,12 @@ export function resolveTurnstileSecret(opts: {
   if (siteKey && opts.widgetSecretsJson) {
     try {
       const parsed: unknown = JSON.parse(opts.widgetSecretsJson);
-      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+      if (
+        typeof parsed === "object" &&
+        parsed !== null &&
+        !Array.isArray(parsed) &&
+        Object.hasOwn(parsed, siteKey)
+      ) {
         const candidate = (parsed as Record<string, unknown>)[siteKey];
         if (typeof candidate === "string" && candidate.trim().length > 0) {
           return candidate.trim();

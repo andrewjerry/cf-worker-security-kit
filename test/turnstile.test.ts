@@ -26,6 +26,14 @@ describe("turnstile", () => {
       resolveTurnstileSecret({ defaultSecret, widgetSecretsJson: "{bad-json", siteKey: "site-a" }),
       defaultSecret,
     );
+    assert.equal(
+      resolveTurnstileSecret({ defaultSecret, widgetSecretsJson: mapJson, siteKey: "constructor" }),
+      defaultSecret,
+    );
+    assert.equal(
+      resolveTurnstileSecret({ defaultSecret, widgetSecretsJson: mapJson, siteKey: "toString" }),
+      defaultSecret,
+    );
   });
 
   it("verifies valid Turnstile response matching hostname and action", async () => {

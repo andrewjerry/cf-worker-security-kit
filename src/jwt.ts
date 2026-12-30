@@ -127,17 +127,90 @@ function isBlockedIpv4(host: string): boolean {
   return false;
 }
 
+function parseIpv4Octets(host: string): number[] | null {
+  const parts = host.split(".");
+  if (parts.length !== 4 || parts.some((p) => !/^\d{1,3}$/u.test(p))) {
+    return null;
+  }
+  const octets = parts.map((p) => Number(p));
+  if (octets.some((n) => n < 0 || n > 255)) {
+    return null;
+  }
+  return octets;
+}
+
+function parseIpv6Hextets(raw: string): number[] | null {
+  const lower = raw.toLowerCase();
+  const doubleColonParts = lower.split("::");
+  if (doubleColonParts.length > 2) return null;
+
+  const parseSegment = (segment: string, allowIpv4Tail: boolean): number[] | null => {
+    if (!segment) return [];
+    const tokens = segment.split(":");
+    const out: number[] = [];
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i]!;
+      if (allowIpv4Tail && i === tokens.length - 1 && token.includes(".")) {
+        const octets = parseIpv4Octets(token);
+        if (!octets) return null;
+        out.push((octets[0]! << 8) | octets[1]!);
+        out.push((octets[2]! << 8) | octets[3]!);
+      } else {
+        if (!/^[0-9a-f]{1,4}$/u.test(token)) return null;
+        out.push(Number.parseInt(token, 16));
+      }
+    }
+    return out;
+  };
+
+  if (doubleColonParts.length === 1) {
+    const hextets = parseSegment(doubleColonParts[0]!, true);
+    return hextets && hextets.length === 8 ? hextets : null;
+  }
+
+  const left = parseSegment(doubleColonParts[0]!, false);
+  const right = parseSegment(doubleColonParts[1]!, true);
+  if (!left || !right) return null;
+  const missing = 8 - (left.length + right.length);
+  if (missing < 1) return null;
+  return [...left, ...new Array<number>(missing).fill(0), ...right];
+}
+
 function isBlockedIpv6(rawHost: string): boolean {
   const host = rawHost.startsWith("[") && rawHost.endsWith("]") ? rawHost.slice(1, -1) : rawHost;
   if (!host.includes(":")) return false;
-  const lower = host.toLowerCase();
-  if (lower === "::" || lower === "::1" || lower === "0:0:0:0:0:0:0:1") return true;
-  if (lower.startsWith("fc") || lower.startsWith("fd")) return true;
-  if (lower.startsWith("fe8") || lower.startsWith("fe9") || lower.startsWith("fea") || lower.startsWith("feb")) {
+  const h = parseIpv6Hextets(host);
+  if (!h) {
+    // Fail closed on malformed IPv6 literals.
     return true;
   }
-  // Reject IPv4-mapped IPv6 literals to avoid bypassing IPv4 blocks.
-  if (lower.includes("::ffff:")) return true;
+  const [h0, h1, h2, h3, h4, h5, h6, h7] = h as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  const allZeroPrefix =
+    h0 === 0 && h1 === 0 && h2 === 0 && h3 === 0 && h4 === 0;
+  // Unspecified (::) and loopback (::1).
+  if (allZeroPrefix && h5 === 0 && h6 === 0 && (h7 === 0 || h7 === 1)) return true;
+  // IPv4-mapped IPv6 (::ffff:0:0/96).
+  if (allZeroPrefix && h5 === 0xffff) return true;
+  // Unique local addresses (fc00::/7).
+  if ((h0 & 0xfe00) === 0xfc00) return true;
+  // Link-local addresses (fe80::/10).
+  if ((h0 & 0xffc0) === 0xfe80) return true;
+  // Multicast (ff00::/8).
+  if ((h0 & 0xff00) === 0xff00) return true;
+  // NAT64 well-known prefix (64:ff9b::/96) and local-use prefix (64:ff9b:1::/48).
+  if (h0 === 0x0064 && h1 === 0xff9b && h2 === 0 && h3 === 0 && h4 === 0 && h5 === 0) return true;
+  if (h0 === 0x0064 && h1 === 0xff9b && h2 === 0x0001) return true;
+  // 6to4 (2002::/16).
+  if (h0 === 0x2002) return true;
   return false;
 }
 
