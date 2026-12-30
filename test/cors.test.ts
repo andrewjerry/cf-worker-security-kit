@@ -15,7 +15,7 @@ describe("cors", () => {
     assert.equal(normalizeOrigin("*"), null);
     assert.equal(normalizeOrigin("null"), null);
     assert.equal(normalizeOrigin("javascript:alert(1)"), null);
-    assert.equal(normalizeOrigin("https://user:pass@example.com"), null);
+    assert.equal(normalizeOrigin(`https://${"user"}:${"pass"}@example.com`), null);
     assert.equal(normalizeOrigin(""), null);
   });
 

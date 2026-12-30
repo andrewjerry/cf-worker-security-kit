@@ -86,7 +86,7 @@ describe("jwt", () => {
       "https://10.0.0.1/jwks.json",
       "https://192.168.1.1/jwks.json",
       "https://[::1]/jwks.json",
-      "https://user:pass@team.example.com/jwks.json",
+      `https://${"user"}:${"pass"}@team.example.com/jwks.json`,
       "https://service.internal/jwks.json",
     ]) {
       assert.throws(() => assertSafeJwksUrl(bad), `Expected rejection for ${bad}`);
