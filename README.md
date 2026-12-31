@@ -1,7 +1,7 @@
 # cf-worker-security-kit
 
 [![CI](https://github.com/andrewjerry/cf-worker-security-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewjerry/cf-worker-security-kit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/andrewjerry/cf-worker-security-kit)](https://github.com/andrewjerry/cf-worker-security-kit/releases)
+[![npm](https://img.shields.io/npm/v/cf-worker-security-kit)](https://www.npmjs.com/package/cf-worker-security-kit)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](package.json)
 
@@ -49,6 +49,10 @@ Framework middleware, ORM adapters, database writes, alerting side effects, OAut
 - **Native cryptographic verification:** HMAC token and webhook verifiers pass decoded signature bytes straight to `crypto.subtle.verify("HMAC", ...)` instead of manual string comparisons, avoiding timing leaks and hex-case bugs.
 - **SSRF and cache-DoS resistance:** `JwksCache` rejects non-HTTPS URLs, embedded credentials, loopback/private/link-local/NAT64/6to4 IPs (via full 8-hextet IPv6 parsing), and HTTP redirects (`redirect: "manual"`), caps response bodies via `readBodyWithLimit`, and throttles unknown-`kid` refetches during rotation cooldowns.
 - **Stream-level resource bounds:** `readBodyWithLimit` ignores spoofable `Content-Length` headers, cancels the underlying `ReadableStream` on overflow or timeout, and rejects the read promise before canceling so stalled streams cannot resolve as empty bodies.
+
+## Related
+
+- [`cf-byok-vault`](https://github.com/andrewjerry/cf-byok-vault): multi-tenant BYOK credential storage with AES-256-GCM AAD envelope encryption and Durable Objects.
 
 ## Status
 
